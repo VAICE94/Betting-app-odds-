@@ -1,0 +1,44 @@
+import pandas as pd
+import streamlit as st
+
+def batch_odds_gap_calculator(data):
+    """
+    data: list of dicts with odds and true probability
+    Each dict has keys: 'Bet', 'Odds', 'True Probability (%)'
+    """
+    results = []
+    for item in data:
+        odds = item['Odds']
+        true_prob = item['True Probability (%)']
+        
+        implied_prob = (1 / odds) * 100
+        gap = true_prob - implied_prob
+        status = "VALUE BET (ina nafasi ya faida)" if gap > 0 else "HAPO HAKUNA VALUE (trap)"
+        
+        results.append({
+            "Bet": item['Bet'],
+            "Odds": odds,
+            "True Probability (%)": true_prob,
+            "Implied Probability (%)": round(implied_prob, 2),
+            "Gap (%)": round(gap, 2),
+            "Status": status
+        })
+    return pd.DataFrame(results)
+
+# Sample data for multiple matches
+mechi_data = [
+    {"Bet": "Team A Win", "Odds": 1.80, "True Probability (%)": 65},
+    {"Bet": "Draw", "Odds": 3.50, "True Probability (%)": 25},
+    {"Bet": "Team B Win", "Odds": 4.20, "True Probability (%)": 10},
+    {"Bet": "Over 2.5 Goals", "Odds": 2.00, "True Probability (%)": 55},
+    {"Bet": "Under 2.5 Goals", "Odds": 1.85, "True Probability (%)": 45},
+]
+
+# The Streamlit part: This is how we display the data
+st.title("Odds Gap Analysis App")
+st.write("Welcome to the odds analyzer. Below is the analysis of different bets.")
+
+df_results = batch_odds_gap_calculator(mechi_data)
+st.dataframe(df_results)
+
+st.write("A **VALUE BET** is a bet where the true probability is higher than the implied probability from the odds.")
